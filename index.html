@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Apps Mockup Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f1e;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #242438;
+            --accent-primary: #7c3aed;
+            --accent-secondary: #a855f7;
+            --accent-tertiary: #c084fc;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --hover-bg: #2d2d44;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            grid-template-rows: 60px 1fr;
+            height: 100vh;
+            gap: 0;
+        }
+
+        /* Header */
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e1e3f 100%);
+            border-bottom: 2px solid var(--accent-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--hover-bg);
+            border-color: var(--accent-primary);
+        }
+
+        /* Component Library */
+        .component-library {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .library-section {
+            margin-bottom: 24px;
+        }
+
+        .library-section h3 {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-tertiary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .app-type-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: var(--bg-tertiary);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .toggle-btn.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .component-item {
+            background: var(--bg-tertiary);
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: move;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .component-item:hover {
+            border-color: var(--accent-primary);
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+        }
+
+        .component-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* Canvas Area */
+        .canvas-container {
+            background: linear-gradient(135deg, #0a0a14 0%, #12121f 100%);
+            position: relative;
+            overflow: auto;
+            padding: 40px;
+        }
+
+        .canvas {
+            background: white;
+            min-height: 800px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            padding: 20px;
+        }
+
+        .canvas.empty::before {
+            content: 'Drag components here or use AI to generate your mockup';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #cbd5e1;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .canvas-component {
+            position: relative;
+            margin: 12px 0;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+
+        .canvas-component:active {
+            cursor: grabbing;
+        }
+
+        .canvas-component.dragging {
+            opacity: 0.5;
+        }
+
+        .canvas-component:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+        }
+
+        .canvas-component.selected {
+            border-color: var(--accent-primary);
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .component-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 4px;
+        }
+
+        .component-delete {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--error);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-component:hover .component-delete {
+            display: flex;
+        }
+
+        .drop-indicator {
+            height: 3px;
+            background: var(--accent-primary);
+            margin: 8px 0;
+            border-radius: 2px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .drop-indicator.active {
+            opacity: 1;
+        }
+
+        /* AI Panel */
+        .ai-panel {
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .ai-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .ai-chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .ai-message {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-user {
+            align-self: flex-end;
+            max-width: 85%;
+        }
+
+        .message-ai {
+            align-self: flex-start;
+            max-width: 90%;
+        }
+
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message-user .message-content {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .message-ai .message-content {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .message-status {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .ai-input-container {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+        }
+
+        .ai-input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .ai-input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            transition: all 0.2s ease;
+        }
+
+        .ai-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .ai-send-btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .ai-send-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .ai-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-secondary);
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 240px 1fr;
+                grid-template-rows: 60px 1fr;
+            }
+
+            .ai-panel {
+                position: fixed;
+                right: -100%;
+                top: 60px;
+                bottom: 0;
+                width: 320px;
+                z-index: 1000;
+                transition: right 0.3s ease;
+                box-shadow: -4px 0 20px rgba(0, 0, 0, 0.3);
+            }
+
+            .ai-panel.open {
+                right: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+
+            .component-library {
+                position: fixed;
+                left: -100%;
+                top: 60px;
+                bottom: 0;
+                width: 280px;
+                z-index: 1000;
+                transition: left 0.3s ease;
+                box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+            }
+
+            .component-library.open {
+                left: 0;
+            }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>⚡ Power Apps Mockup Builder</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="clearCanvas()">
+                    🗑️ Clear
+                </button>
+                <button class="btn btn-secondary" onclick="exportMockup()">
+                    💾 Export
+                </button>
+                <button class="btn btn-primary" onclick="toggleAIPanel()">
+                    ✨ AI Story Builder
+                </button>
+            </div>
+        </header>
+
+        <!-- Component Library -->
+        <aside class="component-library" id="componentLibrary">
+            <div class="app-type-toggle">
+                <button class="toggle-btn active" onclick="switchAppType('canvas')">Canvas Apps</button>
+                <button class="toggle-btn" onclick="switchAppType('model')">Model-driven</button>
+            </div>
+
+            <!-- Canvas Components -->
+            <div id="canvasComponents">
+                <div class="library-section">
+                    <h3>📝 Basic Controls</h3>
+                    <div class="component-item" draggable="true" data-type="label">
+                        <span class="component-icon">📄</span>
+                        Label
+                    </div>
+                    <div class="component-item" draggable="true" data-type="button">
+                        <span class="component-icon">🔘</span>
+                        Button
+                    </div>
+                    <div class="component-item" draggable="true" data-type="textinput">
+                        <span class="component-icon">✏️</span>
+                        Text Input
+                    </div>
+                    <div class="component-item" draggable="true" data-type="dropdown">
+                        <span class="component-icon">▼</span>
+                        Dropdown
+                    </div>
+                    <div class="component-item" draggable="true" data-type="combobox">
+                        <span class="component-icon">🔍</span>
+                        Combo Box
+                    </div>
+                    <div class="component-item" draggable="true" data-type="checkbox">
+                        <span class="component-icon">☑️</span>
+                        Checkbox
+                    </div>
+                    <div class="component-item" draggable="true" data-type="radio">
+                        <span class="component-icon">🔘</span>
+                        Radio
+                    </div>
+                    <div class="component-item" draggable="true" data-type="toggle">
+                        <span class="component-icon">🔄</span>
+                        Toggle
+                    </div>
+                    <div class="component-item" draggable="true" data-type="datepicker">
+                        <span class="component-icon">📅</span>
+                        Date Picker
+                    </div>
+                    <div class="component-item" draggable="true" data-type="slider">
+                        <span class="component-icon">🎚️</span>
+                        Slider
+                    </div>
+                    <div class="component-item" draggable="true" data-type="rating">
+                        <span class="component-icon">⭐</span>
+                        Rating
+                    </div>
+                </div>
+
+                <div class="library-section">
+                    <h3>📦 Containers</h3>
+                    <div class="component-item" draggable="true" data-type="screen">
+                        <span class="component-icon">🖥️</span>
+                        Screen
+                    </div>
+                    <div class="component-item" draggable="true" data-type="form">
+                        <span class="component-icon">📋</span>
+                        Form
+                    </div>
+                    <div class="component-item" draggable="true" data-type="gallery">
+                        <span class="component-icon">🖼️</span>
+                        Gallery
+                    </div>
+                    <div class="component-item" draggable="true" data-type="datatable">
+                        <span class="component-icon">📊</span>
+                        Data Table
+                    </div>
+                    <div class="component-item" draggable="true" data-type="group">
+                        <span class="component-icon">📁</span>
+                        Group
+                    </div>
+                    <div class="component-item" draggable="true" data-type="component">
+                        <span class="component-icon">🧩</span>
+                        Component
+                    </div>
+                </div>
+
+                <div class="library-section">
+                    <h3>🎨 Media & Visuals</h3>
+                    <div class="component-item" draggable="true" data-type="image">
+                        <span class="component-icon">🖼️</span>
+                        Image
+                    </div>
+                    <div class="component-item" draggable="true" data-type="camera">
+                        <span class="component-icon">📷</span>
+                        Camera
+                    </div>
+                    <div class="component-item" draggable="true" data-type="video">
+                        <span class="component-icon">🎥</span>
+                        Video
+                    </div>
+                    <div class="component-item" draggable="true" data-type="audio">
+                        <span class="component-icon">🔊</span>
+                        Audio
+                    </div>
+                    <div class="component-item" draggable="true" data-type="icon">
+                        <span class="component-icon">🎯</span>
+                        Icon
+                    </div>
+                    <div class="component-item" draggable="true" data-type="shape">
+                        <span class="component-icon">⬜</span>
+                        Shape
+                    </div>
+                    <div class="component-item" draggable="true" data-type="chart">
+                        <span class="component-icon">📈</span>
+                        Chart
+                    </div>
+                </div>
+
+                <div class="library-section">
+                    <h3>⚡ Advanced</h3>
+                    <div class="component-item" draggable="true" data-type="htmltext">
+                        <span class="component-icon">💻</span>
+                        HTML Text
+                    </div>
+                    <div class="component-item" draggable="true" data-type="pdfviewer">
+                        <span class="component-icon">📄</span>
+                        PDF Viewer
+                    </div>
+                    <div class="component-item" draggable="true" data-type="timer">
+                        <span class="component-icon">⏱️</span>
+                        Timer
+                    </div>
+                    <div class="component-item" draggable="true" data-type="barcode">
+                        <span class="component-icon">📱</span>
+                        Barcode Scanner
+                    </div>
+                    <div class="component-item" draggable="true" data-type="aibuilder">
+                        <span class="component-icon">🤖</span>
+                        AI Builder
+                    </div>
+                    <div class="component-item" draggable="true" data-type="flowbutton">
+                        <span class="component-icon">⚙️</span>
+                        Flow Button
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model-driven Components -->
+            <div id="modelComponents" style="display: none;">
+                <div class="library-section">
+                    <h3>🗺️ Navigation & Structure</h3>
+                    <div class="component-item" draggable="true" data-type="app">
+                        <span class="component-icon">📱</span>
+                        App
+                    </div>
+                    <div class="component-item" draggable="true" data-type="sitemap">
+                        <span class="component-icon">🗺️</span>
+                        Site Map
+                    </div>
+                    <div class="component-item" draggable="true" data-type="dashboard">
+                        <span class="component-icon">📊</span>
+                        Dashboard
+                    </div>
+                </div>
+
+                <div class="library-section">
+                    <h3>📋 Forms & Views</h3>
+                    <div class="component-item" draggable="true" data-type="mdform">
+                        <span class="component-icon">📝</span>
+                        Form
+                    </div>
+                    <div class="component-item" draggable="true" data-type="view">
+                        <span class="component-icon">📋</span>
+                        View / Grid
+                    </div>
+                    <div class="component-item" draggable="true" data-type="subgrid">
+                        <span class="component-icon">📊</span>
+                        Subgrid
+                    </div>
+                    <div class="component-item" draggable="true" data-type="quickview">
+                        <span class="component-icon">👁️</span>
+                        Quick View Form
+                    </div>
+                    <div class="component-item" draggable="true" data-type="timeline">
+                        <span class="component-icon">⏱️</span>
+                        Timeline
+                    </div>
+                </div>
+
+                <div class="library-section">
+                    <h3>📈 Charts & Visuals</h3>
+                    <div class="component-item" draggable="true" data-type="mdchart">
+                        <span class="component-icon">📊</span>
+                        Chart
+                    </div>
+                    <div class="component-item" draggable="true" data-type="powerbi">
+                        <span class="component-icon">📈</span>
+                        Power BI Tile
+                    </div>
+                </div>
+
+                <div class="library-section">
+                    <h3>⚡ Interactive</h3>
+                    <div class="component-item" draggable="true" data-type="bpf">
+                        <span class="component-icon">🔄</span>
+                        Business Process Flow
+                    </div>
+                    <div class="component-item" draggable="true" data-type="mdbutton">
+                        <span class="component-icon">🔘</span>
+                        Button
+                    </div>
+                    <div class="component-item" draggable="true" data-type="embeddedcanvas">
+                        <span class="component-icon">🎨</span>
+                        Embedded Canvas App
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Canvas -->
+        <main class="canvas-container">
+            <div class="canvas empty" id="canvas"></div>
+        </main>
+
+        <!-- AI Panel -->
+        <aside class="ai-panel" id="aiPanel">
+            <div class="ai-header">
+                <h2>✨ AI Story Builder</h2>
+                <p>Tell me your app story and watch it come to life!</p>
+            </div>
+            <div class="ai-chat" id="aiChat">
+                <div class="ai-message message-ai">
+                    <div class="message-content">
+                        👋 Hi! I can help you build Power Apps mockups from your stories and ideas!
+                        <br><br>
+                        <strong>Tell me a story and I'll create it:</strong>
+                        <br><br>
+                        • "I need an app for a coffee shop where customers can browse menu items with pictures, select their favorites, add them to a cart, and checkout"
+                        <br><br>
+                        • "Build me a field service app where technicians can view their daily schedule, see customer details, mark jobs as complete, and capture photos"
+                        <br><br>
+                        • "Create a sales dashboard that shows revenue charts, top performing products in a table, and customer ratings"
+                        <br><br>
+                        <em>The more detail in your story, the better the mockup!</em>
+                    </div>
+                </div>
+            </div>
+            <div class="ai-input-container">
+                <div class="ai-input-wrapper">
+                    <textarea
+                        class="ai-input"
+                        id="aiInput"
+                        placeholder="Tell me your app story in detail..."
+                        rows="1"></textarea>
+                    <button class="ai-send-btn" id="aiSendBtn" onclick="sendAIMessage()">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // State management
+        let currentAppType = 'canvas';
+        let draggedElement = null;
+        let componentCounter = 0;
+
+        // Component definitions
+        const componentTemplates = {
+            // Canvas Components
+            label: { name: 'Label', icon: '📄', html: '<div style="font-size: 14px; color: #1e293b;">Sample Label Text</div>' },
+            button: { name: 'Button', icon: '🔘', html: '<button style="padding: 10px 20px; background: #7c3aed; color: white; border: none; border-radius: 6px; cursor: pointer;">Button</button>' },
+            textinput: { name: 'Text Input', icon: '✏️', html: '<input type="text" placeholder="Enter text..." style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;">' },
+            dropdown: { name: 'Dropdown', icon: '▼', html: '<select style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;"><option>Select an option</option><option>Option 1</option><option>Option 2</option></select>' },
+            combobox: { name: 'Combo Box', icon: '🔍', html: '<div style="position: relative;"><input type="text" placeholder="Search or select..." style="width: 100%; padding: 10px 35px 10px 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;"><span style="position: absolute; right: 10px; top: 10px;">🔍</span></div>' },
+            checkbox: { name: 'Checkbox', icon: '☑️', html: '<label style="display: flex; align-items: center; gap: 8px; cursor: pointer;"><input type="checkbox" style="width: 18px; height: 18px;"><span>Checkbox option</span></label>' },
+            radio: { name: 'Radio', icon: '🔘', html: '<label style="display: flex; align-items: center; gap: 8px; cursor: pointer;"><input type="radio" name="radio" style="width: 18px; height: 18px;"><span>Radio option</span></label>' },
+            toggle: { name: 'Toggle', icon: '🔄', html: '<label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" style="width: 44px; height: 24px;"><span>Toggle Switch</span></label>' },
+            datepicker: { name: 'Date Picker', icon: '📅', html: '<input type="date" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px;">' },
+            slider: { name: 'Slider', icon: '🎚️', html: '<div><input type="range" min="0" max="100" value="50" style="width: 100%;"><div style="text-align: center; margin-top: 8px; font-size: 13px; color: #64748b;">Value: 50</div></div>' },
+            rating: { name: 'Rating', icon: '⭐', html: '<div style="font-size: 24px; color: #fbbf24;">⭐⭐⭐⭐☆</div>' },
+            screen: { name: 'Screen', icon: '🖥️', html: '<div style="border: 2px dashed #cbd5e1; padding: 40px; text-align: center; color: #64748b;">Screen Container</div>' },
+            form: { name: 'Form', icon: '📋', html: '<div style="border: 2px solid #e2e8f0; padding: 20px; border-radius: 8px;"><div style="font-weight: 600; margin-bottom: 12px;">Form Title</div><div style="color: #64748b;">Form fields go here</div></div>' },
+            gallery: { name: 'Gallery', icon: '🖼️', html: '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;"><div style="background: #f1f5f9; padding: 20px; border-radius: 6px; text-align: center;">Item 1</div><div style="background: #f1f5f9; padding: 20px; border-radius: 6px; text-align: center;">Item 2</div><div style="background: #f1f5f9; padding: 20px; border-radius: 6px; text-align: center;">Item 3</div></div>' },
+            datatable: { name: 'Data Table', icon: '📊', html: '<table style="width: 100%; border-collapse: collapse;"><thead><tr style="background: #f1f5f9;"><th style="padding: 10px; text-align: left; border-bottom: 2px solid #e2e8f0;">Column 1</th><th style="padding: 10px; text-align: left; border-bottom: 2px solid #e2e8f0;">Column 2</th></tr></thead><tbody><tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">Data 1</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">Data 2</td></tr></tbody></table>' },
+            group: { name: 'Group', icon: '📁', html: '<div style="border: 2px dashed #cbd5e1; padding: 20px; border-radius: 6px;"><div style="font-weight: 600; margin-bottom: 8px;">Group Container</div><div style="color: #64748b;">Grouped components</div></div>' },
+            component: { name: 'Component', icon: '🧩', html: '<div style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 20px; border-radius: 8px; text-align: center; font-weight: 600;">Custom Component</div>' },
+            image: { name: 'Image', icon: '🖼️', html: '<div style="background: #f1f5f9; padding: 60px 40px; border-radius: 8px; text-align: center; color: #64748b; border: 2px dashed #cbd5e1;">🖼️ Image Placeholder</div>' },
+            camera: { name: 'Camera', icon: '📷', html: '<div style="background: #1e293b; padding: 40px; border-radius: 8px; text-align: center; color: white;">📷 Camera Control</div>' },
+            video: { name: 'Video', icon: '🎥', html: '<div style="background: #000; padding: 60px 40px; border-radius: 8px; text-align: center; color: white;">🎥 Video Player</div>' },
+            audio: { name: 'Audio', icon: '🔊', html: '<div style="background: #f1f5f9; padding: 20px; border-radius: 8px; display: flex; align-items: center; gap: 12px;"><span style="font-size: 24px;">🔊</span><div style="flex: 1; height: 4px; background: #cbd5e1; border-radius: 2px;"></div></div>' },
+            icon: { name: 'Icon', icon: '🎯', html: '<div style="font-size: 48px; text-align: center;">🎯</div>' },
+            shape: { name: 'Shape', icon: '⬜', html: '<div style="width: 100px; height: 100px; background: #7c3aed; border-radius: 8px; margin: 0 auto;"></div>' },
+            chart: { name: 'Chart', icon: '📈', html: '<div style="background: #f1f5f9; padding: 40px; border-radius: 8px;"><div style="display: flex; align-items: end; justify-content: space-around; height: 150px; gap: 8px;"><div style="width: 40px; background: #7c3aed; height: 60%;"></div><div style="width: 40px; background: #a855f7; height: 80%;"></div><div style="width: 40px; background: #c084fc; height: 40%;"></div><div style="width: 40px; background: #7c3aed; height: 90%;"></div></div><div style="text-align: center; margin-top: 16px; font-weight: 600; color: #64748b;">Chart Visualization</div></div>' },
+            htmltext: { name: 'HTML Text', icon: '💻', html: '<div style="font-family: monospace; background: #1e293b; color: #10b981; padding: 16px; border-radius: 6px; font-size: 13px;">&lt;html&gt;<br>&nbsp;&nbsp;&lt;body&gt;Custom HTML&lt;/body&gt;<br>&lt;/html&gt;</div>' },
+            pdfviewer: { name: 'PDF Viewer', icon: '📄', html: '<div style="background: #f1f5f9; padding: 60px 40px; border: 2px solid #e2e8f0; border-radius: 8px; text-align: center; color: #64748b;">📄 PDF Viewer</div>' },
+            timer: { name: 'Timer', icon: '⏱️', html: '<div style="text-align: center; font-size: 32px; font-weight: 700; color: #7c3aed;">00:00:00</div>' },
+            barcode: { name: 'Barcode Scanner', icon: '📱', html: '<div style="background: #1e293b; padding: 40px; border-radius: 8px; text-align: center; color: white;"><div style="font-size: 48px;">📱</div><div style="margin-top: 12px;">Barcode Scanner</div></div>' },
+            aibuilder: { name: 'AI Builder', icon: '🤖', html: '<div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 30px; border-radius: 8px; text-align: center;"><div style="font-size: 36px;">🤖</div><div style="margin-top: 12px; font-weight: 600;">AI Builder Component</div></div>' },
+            flowbutton: { name: 'Flow Button', icon: '⚙️', html: '<button style="padding: 12px 24px; background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">⚙️ Run Flow</button>' },
+
+            // Model-driven Components
+            app: { name: 'App', icon: '📱', html: '<div style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 30px; border-radius: 8px; text-align: center;"><div style="font-size: 36px;">📱</div><div style="margin-top: 12px; font-weight: 600;">Model-driven App</div></div>' },
+            sitemap: { name: 'Site Map', icon: '🗺️', html: '<div style="background: #f1f5f9; padding: 20px; border-radius: 8px;"><div style="font-weight: 600; margin-bottom: 12px;">🗺️ Site Map Navigation</div><div style="display: flex; gap: 12px;"><div style="flex: 1; background: white; padding: 12px; border-radius: 6px; border: 2px solid #e2e8f0;">Area 1</div><div style="flex: 1; background: white; padding: 12px; border-radius: 6px; border: 2px solid #e2e8f0;">Area 2</div></div></div>' },
+            dashboard: { name: 'Dashboard', icon: '📊', html: '<div style="background: #f1f5f9; padding: 20px; border-radius: 8px;"><div style="font-weight: 600; margin-bottom: 16px;">📊 Dashboard</div><div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;"><div style="background: white; padding: 20px; border-radius: 6px; border: 2px solid #e2e8f0;">Chart 1</div><div style="background: white; padding: 20px; border-radius: 6px; border: 2px solid #e2e8f0;">Chart 2</div></div></div>' },
+            mdform: { name: 'Form', icon: '📝', html: '<div style="border: 2px solid #e2e8f0; border-radius: 8px; overflow: hidden;"><div style="background: #7c3aed; color: white; padding: 16px; font-weight: 600;">📝 Form Title</div><div style="padding: 20px;"><div style="margin-bottom: 16px;"><label style="display: block; font-weight: 600; margin-bottom: 4px;">Field 1</label><input type="text" style="width: 100%; padding: 8px; border: 1px solid #e2e8f0; border-radius: 4px;"></div><div><label style="display: block; font-weight: 600; margin-bottom: 4px;">Field 2</label><input type="text" style="width: 100%; padding: 8px; border: 1px solid #e2e8f0; border-radius: 4px;"></div></div></div>' },
+            view: { name: 'View / Grid', icon: '📋', html: '<div style="border: 2px solid #e2e8f0; border-radius: 8px; overflow: hidden;"><div style="background: #f1f5f9; padding: 12px; font-weight: 600; border-bottom: 2px solid #e2e8f0;">📋 View Name</div><table style="width: 100%;"><thead><tr style="background: #f8fafc;"><th style="padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0;">Name</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0;">Status</th><th style="padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0;">Date</th></tr></thead><tbody><tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">Record 1</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">Active</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">2024-01-01</td></tr></tbody></table></div>' },
+            subgrid: { name: 'Subgrid', icon: '📊', html: '<div style="border: 2px solid #e2e8f0; border-radius: 6px; padding: 16px;"><div style="font-weight: 600; margin-bottom: 12px;">📊 Related Records</div><div style="background: #f1f5f9; padding: 12px; border-radius: 4px; font-size: 13px; color: #64748b;">Subgrid items</div></div>' },
+            quickview: { name: 'Quick View Form', icon: '👁️', html: '<div style="background: white; border: 2px solid #7c3aed; border-radius: 8px; padding: 16px; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.1);"><div style="font-weight: 600; color: #7c3aed; margin-bottom: 12px;">👁️ Quick View</div><div style="font-size: 13px; color: #64748b;">Preview information</div></div>' },
+            timeline: { name: 'Timeline', icon: '⏱️', html: '<div style="border-left: 3px solid #7c3aed; padding-left: 20px;"><div style="position: relative; margin-bottom: 16px;"><div style="position: absolute; left: -26px; width: 12px; height: 12px; background: #7c3aed; border-radius: 50%;"></div><div style="font-weight: 600; margin-bottom: 4px;">Activity 1</div><div style="font-size: 13px; color: #64748b;">2 hours ago</div></div><div style="position: relative;"><div style="position: absolute; left: -26px; width: 12px; height: 12px; background: #a855f7; border-radius: 50%;"></div><div style="font-weight: 600; margin-bottom: 4px;">Activity 2</div><div style="font-size: 13px; color: #64748b;">Yesterday</div></div></div>' },
+            mdchart: { name: 'Chart', icon: '📊', html: '<div style="background: #f1f5f9; padding: 30px; border-radius: 8px; border: 2px solid #e2e8f0;"><div style="font-weight: 600; margin-bottom: 16px;">Sales Chart</div><div style="display: flex; align-items: end; justify-content: space-around; height: 120px; gap: 8px;"><div style="width: 30px; background: #7c3aed; height: 60%;"></div><div style="width: 30px; background: #a855f7; height: 80%;"></div><div style="width: 30px; background: #c084fc; height: 40%;"></div><div style="width: 30px; background: #7c3aed; height: 90%;"></div><div style="width: 30px; background: #a855f7; height: 70%;"></div></div></div>' },
+            powerbi: { name: 'Power BI Tile', icon: '📈', html: '<div style="background: linear-gradient(135deg, #f3b229 0%, #f59e0b 100%); padding: 40px; border-radius: 8px; text-align: center; color: white;"><div style="font-size: 36px;">📈</div><div style="margin-top: 12px; font-weight: 600;">Power BI Visualization</div></div>' },
+            bpf: { name: 'Business Process Flow', icon: '🔄', html: '<div style="background: #f1f5f9; padding: 16px; border-radius: 8px; border: 2px solid #7c3aed;"><div style="display: flex; align-items: center; gap: 8px;"><div style="flex: 1; background: #7c3aed; color: white; padding: 12px; border-radius: 6px; text-align: center; font-weight: 600;">Stage 1</div><div style="color: #7c3aed; font-size: 20px;">→</div><div style="flex: 1; background: white; border: 2px solid #7c3aed; padding: 12px; border-radius: 6px; text-align: center; font-weight: 600; color: #7c3aed;">Stage 2</div><div style="color: #cbd5e1; font-size: 20px;">→</div><div style="flex: 1; background: white; border: 2px solid #cbd5e1; padding: 12px; border-radius: 6px; text-align: center; color: #cbd5e1;">Stage 3</div></div></div>' },
+            mdbutton: { name: 'Button', icon: '🔘', html: '<button style="padding: 10px 20px; background: #7c3aed; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Command Button</button>' },
+            embeddedcanvas: { name: 'Embedded Canvas App', icon: '🎨', html: '<div style="background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%); color: white; padding: 40px; border-radius: 8px; text-align: center;"><div style="font-size: 36px;">🎨</div><div style="margin-top: 12px; font-weight: 600;">Embedded Canvas App</div></div>' }
+        };
+
+        // Initialize drag and drop
+        function initializeDragAndDrop() {
+            const components = document.querySelectorAll('.component-item');
+            const canvas = document.getElementById('canvas');
+
+            components.forEach(component => {
+                component.addEventListener('dragstart', handleDragStart);
+                component.addEventListener('dragend', handleDragEnd);
+            });
+
+            canvas.addEventListener('dragover', handleDragOver);
+            canvas.addEventListener('drop', handleDrop);
+            canvas.addEventListener('dragleave', handleDragLeave);
+        }
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.style.opacity = '0.5';
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('text/html', e.target.innerHTML);
+        }
+
+        function handleDragEnd(e) {
+            e.target.style.opacity = '1';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            // Only allow drop on canvas if dragging from library, not reordering
+            if (draggedElement && !draggedElement.classList.contains('canvas-component')) {
+                e.dataTransfer.dropEffect = 'copy';
+            }
+            return false;
+        }
+
+        function handleDrop(e) {
+            e.stopPropagation();
+            e.preventDefault();
+
+            // Only add new component if dragging from library
+            if (draggedElement && !draggedElement.classList.contains('canvas-component')) {
+                const componentType = draggedElement.getAttribute('data-type');
+                addComponentToCanvas(componentType);
+            }
+
+            return false;
+        }
+
+        function handleDragLeave(e) {
+            // Handle drag leave if needed
+        }
+
+        function addComponentToCanvas(type) {
+            const canvas = document.getElementById('canvas');
+            const template = componentTemplates[type];
+
+            if (!template) return;
+
+            const componentId = `component-${componentCounter++}`;
+            const componentDiv = document.createElement('div');
+            componentDiv.className = 'canvas-component';
+            componentDiv.id = componentId;
+            componentDiv.draggable = true;
+
+            componentDiv.innerHTML = `
+                <div class="component-label">${template.icon} ${template.name}</div>
+                ${template.html}
+                <button class="component-delete" onclick="removeComponent('${componentId}')">×</button>
+            `;
+
+            canvas.appendChild(componentDiv);
+            canvas.classList.remove('empty');
+
+            // Make component draggable within canvas for reordering
+            componentDiv.addEventListener('dragstart', function(e) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', componentId);
+                this.style.opacity = '0.5';
+                this.classList.add('dragging');
+                draggedElement = this;
+            });
+
+            componentDiv.addEventListener('dragend', function(e) {
+                this.style.opacity = '1';
+                this.classList.remove('dragging');
+            });
+
+            // Allow dropping on components for reordering
+            componentDiv.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                if (draggedElement && draggedElement.classList.contains('canvas-component')) {
+                    const rect = this.getBoundingClientRect();
+                    const midpoint = rect.top + rect.height / 2;
+                    if (e.clientY < midpoint) {
+                        this.style.borderTop = '3px solid #7c3aed';
+                        this.style.borderBottom = '';
+                    } else {
+                        this.style.borderBottom = '3px solid #7c3aed';
+                        this.style.borderTop = '';
+                    }
+                }
+            });
+
+            componentDiv.addEventListener('dragleave', function(e) {
+                this.style.borderTop = '';
+                this.style.borderBottom = '';
+            });
+
+            componentDiv.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.style.borderTop = '';
+                this.style.borderBottom = '';
+
+                if (draggedElement && draggedElement.classList.contains('canvas-component') && draggedElement !== this) {
+                    const rect = this.getBoundingClientRect();
+                    const midpoint = rect.top + rect.height / 2;
+                    if (e.clientY < midpoint) {
+                        this.parentNode.insertBefore(draggedElement, this);
+                    } else {
+                        this.parentNode.insertBefore(draggedElement, this.nextSibling);
+                    }
+                }
+            });
+        }
+
+        function removeComponent(id) {
+            const component = document.getElementById(id);
+            if (component) {
+                component.remove();
+            }
+
+            const canvas = document.getElementById('canvas');
+            if (canvas.children.length === 0) {
+                canvas.classList.add('empty');
+            }
+        }
+
+        function clearCanvas() {
+            showConfirmDialog('Are you sure you want to clear the canvas?', () => {
+                const canvas = document.getElementById('canvas');
+                canvas.innerHTML = '';
+                canvas.classList.add('empty');
+                componentCounter = 0;
+            });
+        }
+
+        function showConfirmDialog(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed';
+            modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;';
+
+            modal.innerHTML = `
+                <div style="background: var(--bg-secondary); padding: 24px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); max-width: 400px; width: 90%; border: 1px solid var(--border-color);">
+                    <p style="color: var(--text-primary); margin-bottom: 20px; font-size: 16px;">${message}</p>
+                    <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                        <button class="btn btn-secondary" style="padding: 10px 20px;">Cancel</button>
+                        <button class="btn" style="padding: 10px 20px; background: var(--error); color: white;">Confirm</button>
+                    </div>
+                </div>
+            `;
+
+            const cancelBtn = modal.querySelector('.btn-secondary');
+            const confirmBtn = modal.querySelector('.btn:last-child');
+
+            cancelBtn.onclick = () => modal.remove();
+            confirmBtn.onclick = () => {
+                modal.remove();
+                onConfirm();
+            };
+
+            document.body.appendChild(modal);
+        }
+
+        function exportMockup() {
+            const canvas = document.getElementById('canvas');
+            const html = canvas.innerHTML;
+
+            const fullHTML = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Apps Mockup Export</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 40px;
+            background: #f1f5f9;
+        }
+        .mockup-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="mockup-container">
+        ${html}
+    </div>
+</body>
+</html>`;
+
+            const blob = new Blob([fullHTML], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'powerapps-mockup.html';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function switchAppType(type) {
+            currentAppType = type;
+            const canvasComponents = document.getElementById('canvasComponents');
+            const modelComponents = document.getElementById('modelComponents');
+            const toggleBtns = document.querySelectorAll('.toggle-btn');
+
+            if (type === 'canvas') {
+                canvasComponents.style.display = 'block';
+                modelComponents.style.display = 'none';
+                toggleBtns[0].classList.add('active');
+                toggleBtns[1].classList.remove('active');
+            } else {
+                canvasComponents.style.display = 'none';
+                modelComponents.style.display = 'block';
+                toggleBtns[0].classList.remove('active');
+                toggleBtns[1].classList.add('active');
+            }
+
+            // Reinitialize drag and drop
+            setTimeout(initializeDragAndDrop, 100);
+        }
+
+        function toggleAIPanel() {
+            const aiPanel = document.getElementById('aiPanel');
+            aiPanel.classList.toggle('open');
+        }
+
+        // AI Integration
+        let isAIProcessing = false;
+
+        window.Poe = window.Poe || {};
+
+        window.Poe.registerHandler = window.Poe.registerHandler || function(name, callback) {
+            console.log('Handler registered:', name);
+            window[`poe_handler_${name}`] = callback;
+        };
+
+        window.Poe.sendUserMessage = window.Poe.sendUserMessage || async function(message, options) {
+            console.log('Sending message:', message, options);
+            return { success: true };
+        };
+
+        window.Poe.registerHandler('mockup-generator', (result, context) => {
+            const msg = result.responses[0];
+            const aiChat = document.getElementById('aiChat');
+            const sendBtn = document.getElementById('aiSendBtn');
+
+            if (msg.status === 'error') {
+                addAIMessage('ai', `Error: ${msg.statusText}`);
+                isAIProcessing = false;
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '➤';
+            } else if (msg.status === 'incomplete') {
+                updateLastAIMessage(msg.content);
+            } else if (msg.status === 'complete') {
+                updateLastAIMessage(msg.content);
+
+                // Parse and generate components
+                try {
+                    generateMockupFromAI(msg.content);
+                } catch (error) {
+                    console.error('Error generating mockup:', error);
+                }
+
+                isAIProcessing = false;
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '➤';
+            }
+        });
+
+        async function sendAIMessage() {
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+
+            if (!message || isAIProcessing) return;
+
+            const sendBtn = document.getElementById('aiSendBtn');
+            isAIProcessing = true;
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="loading-spinner"></span>';
+
+            addAIMessage('user', message);
+            input.value = '';
+
+            addAIMessage('ai', '', true);
+
+            const appTypeContext = currentAppType === 'canvas' ? 'Canvas Apps' : 'Model-driven Apps';
+            const systemPrompt = `You are an expert Power Apps mockup generator. The user is building a ${appTypeContext} mockup and will describe their app idea or tell you a story about what they need.
+
+Your task is to:
+1. Listen carefully to their story/description and understand the complete user journey
+2. Design a comprehensive, realistic mockup that matches their story
+3. Generate a detailed list of Power Apps components that brings their vision to life
+4. Think about the full user experience - headers, navigation, content, actions, etc.
+
+Available Canvas App components:
+- UI Controls: label, button, textinput, dropdown, combobox, checkbox, radio, toggle, datepicker, slider, rating
+- Containers: screen, form, gallery, datatable, group, component
+- Media: image, camera, video, audio, icon, shape, chart
+- Advanced: htmltext, pdfviewer, timer, barcode, aibuilder, flowbutton
+
+Available Model-driven App components:
+- Structure: app, sitemap, dashboard
+- Forms/Views: mdform, view, subgrid, quickview, timeline
+- Visuals: mdchart, powerbi
+- Interactive: bpf, mdbutton, embeddedcanvas
+
+IMPORTANT RULES:
+1. Create complete, realistic mockups - think about headers, labels, actual form fields, buttons, etc.
+2. Use multiple components to build proper UI sections
+3. Add labels before inputs for form fields (e.g., ["label", "textinput"] for each field)
+4. Include visual elements like images, charts, or galleries when the story mentions browsing/viewing
+5. Always end action flows with buttons (Submit, Save, Checkout, etc.)
+6. For dashboards: use charts, datatables, and visual components
+7. For forms: use labels + inputs for each field, dropdowns for selections, buttons for actions
+8. For galleries/catalogs: use gallery or datatable components with images
+
+Example 1 - Coffee shop menu app:
+User: "I need an app for a coffee shop where customers browse menu items with pictures and checkout"
+Response:
+{
+  "components": ["label", "gallery", "label", "textinput", "label", "dropdown", "label", "slider", "datatable", "button"],
+  "explanation": "Created a coffee shop menu app with a header, product gallery with images, customization options (size dropdown, quantity slider), order summary table, and checkout button"
+}
+
+Example 2 - Employee onboarding form:
+User: "Create an employee onboarding form with personal info and department selection"
+Response:
+{
+  "components": ["label", "label", "textinput", "label", "textinput", "label", "textinput", "label", "datepicker", "label", "dropdown", "label", "dropdown", "checkbox", "button"],
+  "explanation": "Created an employee onboarding form with header, name field, email field, phone field, start date picker, department dropdown, role dropdown, terms acceptance checkbox, and submit button"
+}
+
+Now respond to this user story with a complete, realistic mockup:
+
+User story: ${message}
+
+Respond ONLY with a JSON object in the exact format shown above.`;
+
+            try {
+                await window.Poe.sendUserMessage(`@Claude-Sonnet-4.5 ${systemPrompt}`, {
+                    handler: 'mockup-generator',
+                    stream: true,
+                    openChat: false
+                });
+            } catch (error) {
+                addAIMessage('ai', `Error: ${error.message || 'Failed to connect to AI'}`);
+                isAIProcessing = false;
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '➤';
+            }
+        }
+
+        function addAIMessage(type, content, isStreaming = false) {
+            const aiChat = document.getElementById('aiChat');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `ai-message message-${type}`;
+
+            if (isStreaming) {
+                messageDiv.innerHTML = `
+                    <div class="message-content streaming-message"></div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content">${escapeHtml(content)}</div>
+                `;
+            }
+
+            aiChat.appendChild(messageDiv);
+            aiChat.scrollTop = aiChat.scrollHeight;
+        }
+
+        function updateLastAIMessage(content) {
+            const aiChat = document.getElementById('aiChat');
+            const messages = aiChat.querySelectorAll('.message-ai');
+            if (messages.length > 0) {
+                const lastMessage = messages[messages.length - 1];
+                const contentDiv = lastMessage.querySelector('.message-content');
+                if (contentDiv) {
+                    contentDiv.textContent = content;
+                }
+            }
+        }
+
+        function generateMockupFromAI(aiResponse) {
+            try {
+                // Try to extract JSON from the response
+                const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) {
+                    addAIMessage('ai', 'I generated a response but couldn\'t create components. Please try rephrasing your request.');
+                    return;
+                }
+
+                const parsed = JSON.parse(jsonMatch[0]);
+
+                if (parsed.components && Array.isArray(parsed.components)) {
+                    const canvas = document.getElementById('canvas');
+                    canvas.innerHTML = '';
+
+                    parsed.components.forEach(componentType => {
+                        if (componentTemplates[componentType]) {
+                            addComponentToCanvas(componentType);
+                        }
+                    });
+
+                    if (parsed.explanation) {
+                        addAIMessage('ai', `✅ ${parsed.explanation}`);
+                    }
+                } else {
+                    addAIMessage('ai', 'I understood your request but couldn\'t generate the mockup. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error parsing AI response:', error);
+                addAIMessage('ai', 'I had trouble understanding the response format. Please try again.');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto-resize textarea
+        const aiInput = document.getElementById('aiInput');
+        aiInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Allow Enter to send message
+        aiInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendAIMessage();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDragAndDrop();
+        });
+    </script>
+</body>
+</html>
+
